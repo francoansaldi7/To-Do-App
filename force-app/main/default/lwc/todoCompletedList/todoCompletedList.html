@@ -1,0 +1,98 @@
+<!--
+  @description       :
+  @author            : ChangeMeIn@UserSettingsUnder.SFDoc
+  @group             :
+  @last modified on  : 03-02-2026
+  @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
+-->
+<template>
+
+    <lightning-card>
+        <span slot="title" class="card-title">Tareas Completadas</span>
+
+        <!-- Header: filter dropdown that re-queries the list (All / This Week / This Month) -->
+        <!-- Changing the combobox value updates selectedFilter, which re-triggers the @wire -->
+        <div class="slds-p-around_medium">
+
+            <div class="slds-grid slds-gutters slds-align_absolute-center">
+
+                <!-- 3/12 width filter combobox -->
+                <div class="slds-col slds-size_3-of-12">
+                    <lightning-combobox
+                        label="Filtro"
+                        value={selectedFilter}
+                        options={filterOptions}
+                        onchange={handleFilterChange}>
+                    </lightning-combobox>
+                </div>
+
+                <div class="slds-col slds-size_9-of-12">
+                    <!-- Reserved space to keep alignment -->
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Scrollable list of completed tasks -->
+        <div class="slds-p-horizontal_medium task-list">
+
+            <!-- Loading spinner shown while data is fetching -->
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Cargando" size="small"></lightning-spinner>
+            </template>
+
+            <!-- Task rows — only rendered when there is at least one completed task -->
+            <template if:true={hasTasks}>
+                <template for:each={tasks} for:item="task">
+                    <div key={task.Id} class="task-item">
+
+                        <!-- Clicking the task name navigates to its Salesforce record page -->
+                        <a
+                            href="javascript:void(0);"
+                            data-id={task.Id}
+                            onclick={handleNavigateToRecord}
+                            class="task-link">
+                            {task.Name}
+                        </a>
+
+                        <!-- ACTION BUTTONS: un-complete checkbox + delete × -->
+                        <div class="task-actions">
+
+                            <!-- checked attribute renders the box as already ticked;
+                                 un-ticking it calls toggleTaskStatus to move it back to Pending -->
+                            <lightning-input
+                                type="checkbox"
+                                alternative-text="Tarea Completada?"
+                                checked
+                                data-id={task.Id}
+                                onchange={handleCheckboxChange}>
+                            </lightning-input>
+
+                            <lightning-button-icon
+                                icon-name="utility:close"
+                                alternative-text="Borrar Tarea"
+                                variant="bare"
+                                class="delete-button"
+                                data-id={task.Id}
+                                onclick={handleDeleteTask}>
+                            </lightning-button-icon>
+
+                        </div>
+
+                    </div>
+                </template>
+            </template>
+
+            <!-- Empty state: shown when loading is done and no tasks match the filter -->
+            <template if:true={showEmptyState}>
+                <div class="empty-state">
+                    <p>Ninguna tarea completada aún.</p>
+                </div>
+            </template>
+
+        </div>
+
+    </lightning-card>
+
+</template>

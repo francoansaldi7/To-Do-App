@@ -1,0 +1,44 @@
+<!--
+  @description       :
+  @author            : ChangeMeIn@UserSettingsUnder.SFDoc
+  @group             :
+  @last modified on  : 02-26-2026
+  @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
+-->
+<template>
+    <!-- Outer card provides the standard Salesforce component chrome -->
+    <lightning-card>
+
+        <!-- Mobile tab bar — hidden on desktop via CSS, shown on screens ≤ 768px.
+             Tapping a button sets activeMobileTab which hides the inactive column. -->
+        <div class="mobile-tab-bar">
+            <button class={pendingTabClass} data-tab="pending" onclick={handleMobileTabSwitch}>
+                Pendientes
+            </button>
+            <button class={completedTabClass} data-tab="completed" onclick={handleMobileTabSwitch}>
+                Completadas
+            </button>
+        </div>
+
+        <!-- Two-column layout — CSS switches to single-column + hidden column on mobile -->
+        <div class="container">
+
+            <!-- Left column: pending tasks (create, edit, complete, delete) -->
+            <!-- onrefreshlists listens for the custom event fired when a task is toggled -->
+            <div class={pendingColumnClass}>
+                <c-todo-pending-list
+                    onrefreshlists={handleRefresh}>
+                </c-todo-pending-list>
+            </div>
+
+            <!-- Right column: completed tasks (filter, uncomplete, delete) -->
+            <div class={completedColumnClass}>
+                <c-todo-completed-list
+                    onrefreshlists={handleRefresh}>
+                </c-todo-completed-list>
+            </div>
+
+        </div>
+
+    </lightning-card>
+</template>

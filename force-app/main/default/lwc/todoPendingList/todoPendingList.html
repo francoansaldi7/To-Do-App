@@ -1,0 +1,165 @@
+<!--
+  @description       :
+  @author            : ChangeMeIn@UserSettingsUnder.SFDoc
+  @group             :
+  @last modified on  : 03-02-2026
+  @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
+-->
+<template>
+
+    <lightning-card>
+        <span slot="title" class="card-title">Tareas Pendientes</span>
+
+        <!-- HEADER: new task input + add button -->
+        <!-- onkeydown lets the user press Enter instead of clicking the button -->
+        <div class="slds-p-around_medium">
+
+            <div class="slds-grid slds-gutters slds-align_absolute-center">
+
+                <!-- 9/12 width input field for the new task name -->
+                <div class="slds-col slds-size_9-of-12">
+                    <div class="slds-form-element">
+                        <label class="slds-form-element__label">Nueva Tarea</label>
+                        <div class="slds-form-element__control">
+                            <input
+                                type="text"
+                                class="slds-input new-task-input"
+                                value={newTaskName}
+                                oninput={handleInputChange}
+                                onkeydown={handleAddKeyDown}>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3/12 width "Add" button aligned to the bottom of the input -->
+                <!-- Native SLDS button used instead of lightning-button so CSS can
+                     stretch it to full width on mobile (shadow DOM blocks width on LWC components) -->
+                <div class="slds-col slds-size_3-of-12 slds-align-bottom">
+                    <button class="slds-button slds-button_brand add-btn" onclick={handleAddTask}>
+                        Agregar Tarea
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- LIST: scrollable area that holds all pending task rows -->
+        <div class="slds-p-horizontal_medium task-list">
+
+            <!-- Loading spinner shown until the first @wire response arrives -->
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Cargando" size="small"></lightning-spinner>
+            </template>
+
+            <!-- Task rows — only rendered when there is at least one task -->
+            <template if:true={hasTasks}>
+                <template for:each={tasks} for:item="task">
+
+                    <!-- Each task row: key must be unique so LWC can track DOM changes -->
+                    <div key={task.Id} class="task-item">
+
+                        <!-- READ-ONLY view: task name link + optional due date -->
+                        <!-- Clicking the name navigates to the Salesforce record page -->
+                        <template if:false={task.isEditing}>
+                            <div class="task-name-container">
+                                <a
+                                    href="javascript:void(0);"
+                                    data-id={task.Id}
+                                    onclick={handleNavigateToRecord}
+                                    class="task-link">
+                                    {task.Name}
+                                </a>
+                                <!-- Due date only renders when the field has a value -->
+                                <template if:true={task.Due_Date__c}>
+                                    <p class="task-due-date">
+                                        Vence: <lightning-formatted-date-time
+                                            value={task.Due_Date__c}
+                                            year="numeric"
+                                            month="short"
+                                            day="numeric">
+                                        </lightning-formatted-date-time>
+                                    </p>
+                                </template>
+                            </div>
+                        </template>
+
+                        <!-- INLINE EDIT view: shown when the pencil icon is clicked -->
+                        <!-- onkeyup handles Enter (save) and Escape (cancel) shortcuts -->
+                        <template if:true={task.isEditing}>
+                            <div class="inline-edit-container" onkeyup={handleEditKeyDown}>
+
+                                <input
+                                    type="text"
+                                    class="slds-input edit-input"
+                                    value={draftValue}
+                                    oninput={handleInputEditChange} />
+
+                                <!-- Confirm (✓) and Cancel (✕) icon buttons -->
+                                <div class="edit-actions">
+                                    <lightning-button-icon
+                                        icon-name="utility:check"
+                                        variant="bare"
+                                        data-id={task.Id}
+                                        alternative-text="Confirmar"
+                                        onclick={handleSaveTask}>
+                                    </lightning-button-icon>
+
+                                    <lightning-button-icon
+                                        icon-name="utility:close"
+                                        variant="bare"
+                                        alternative-text="Cancelar"
+                                        onclick={handleCancelEdit}>
+                                    </lightning-button-icon>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- ACTION BUTTONS: complete checkbox, edit pencil, delete × -->
+                        <!-- data-id passes the task Id to each handler via event.currentTarget.dataset.id -->
+                        <div class="task-actions">
+
+                            <lightning-input
+                                type="checkbox"
+                                data-id={task.Id}
+                                alternative-text="Tarea Completa"
+                                onchange={handleCheckboxChange}>
+                            </lightning-input>
+
+                            <lightning-button-icon
+                                icon-name="utility:edit"
+                                variant="bare"
+                                size="small"
+                                data-id={task.Id}
+                                onclick={handleEditTask}
+                                alternative-text="Editar Tarea">
+                            </lightning-button-icon>
+
+                            <lightning-button-icon
+                                icon-name="utility:close"
+                                variant="bare"
+                                size="small"
+                                data-id={task.Id}
+                                alternative-text="Borrar Tarea"
+                                onclick={handleDeleteTask}>
+                            </lightning-button-icon>
+
+                        </div>
+
+                    </div>
+
+                </template>
+            </template>
+
+            <!-- Empty state: shown when loading is done and the list is empty -->
+            <template if:true={showEmptyState}>
+                <div class="empty-state">
+                    <p>No hay tareas pendientes. Agrega tu primer tarea!</p>
+                </div>
+            </template>
+
+        </div>
+
+    </lightning-card>
+
+</template>

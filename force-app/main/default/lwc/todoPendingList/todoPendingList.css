@@ -1,0 +1,169 @@
+/* ── Dark theme tokens — cascade into lightning-card shadow DOM ───────────── */
+:host {
+    /* Direct rounding — token alone doesn't always apply visually */
+    display:       block;
+    border-radius: 16px;
+    overflow:      hidden;
+    /* Card background */
+    --sds-c-card-color-background:        #0f0f1e;
+    --sds-c-card-color-border:            #1e2a45;
+    --sds-c-card-radius-border:           12px;
+    /* Title / heading */
+    --sds-c-card-heading-color-text:      #4f8ef7; /* fallback token */
+    /* Body text */
+    --lwc-colorTextDefault:               #e2e8f0;
+    --lwc-colorTextLabel:                 #94a3b8;
+    --lwc-colorTextWeak:                  #64748b;
+    --lwc-colorTextLink:                  #4f8ef7;
+    /* Input / combobox surface */
+    --sds-c-input-color-background:       #111827;
+    --sds-c-input-color-border:           #1e2a45;
+    --sds-c-input-color-text:             #e2e8f0;
+    --sds-c-input-label-color-text:       #94a3b8;
+}
+
+/* ── Card title (slot) — direct CSS control, bypasses token unreliability ─── */
+.card-title {
+    color:       #4f8ef7;
+    font-weight: 700;
+    font-size:   1rem;
+}
+
+/* ── Task list ───────────────────────────────────────────────────────────── */
+.task-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.task-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #1e2a45;
+}
+
+.task-item:last-child {
+    border-bottom: none;
+}
+
+/* ── Task name / link ────────────────────────────────────────────────────── */
+.task-name-container {
+    flex: 1;
+    min-width: 0;
+}
+
+.task-link {
+    text-decoration: none;
+    color: #4f8ef7;
+    cursor: pointer;
+}
+
+.task-link:hover {
+    text-decoration: underline;
+    color: #93c5fd;
+}
+
+.task-due-date {
+    margin: 0.15rem 0 0;
+    font-size: 0.75rem;
+    color: #64748b;
+}
+
+/* ── Actions ─────────────────────────────────────────────────────────────── */
+.task-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+/* Scale checkbox down to match the small icon buttons */
+.task-actions lightning-input {
+    transform:        scale(0.75);
+    transform-origin: center;
+}
+
+/* Nueva Tarea native input — direct color control (shadow DOM workaround) */
+.new-task-input {
+    color: #4f8ef7;
+}
+
+/* Desktop: align button to bottom of the input row */
+.add-btn {
+    margin-top: 1.6rem;
+}
+
+.delete-button {
+    --sds-c-icon-color-foreground-default: #f43f5e;
+}
+
+/* ── Inline edit ─────────────────────────────────────────────────────────── */
+.inline-edit-container {
+    display: flex;
+    align-items: center;
+    width: 85%;
+    gap: 0.5rem;
+}
+
+.edit-input {
+    flex: 1;
+    min-width: 0;
+    color: #4f8ef7;
+}
+
+.edit-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+/* ── Mobile: stack input above button, both full width ───────────────────── */
+@media (max-width: 768px) {
+
+    /* Column flex becomes vertical so input and button stack */
+    .slds-grid {
+        flex-direction: column;
+    }
+
+    /* Each cell stretches to full row width */
+    .slds-size_9-of-12,
+    .slds-size_3-of-12 {
+        width:     100% !important;
+        max-width: 100% !important;
+        flex:      0 0 100% !important;
+    }
+
+    /* Small gap between input and button */
+    .slds-align-bottom {
+        margin-top: 0.5rem;
+    }
+
+    /* Stretch native brand button to full width below the input */
+    .add-btn {
+        width:      100%;
+        margin-top: 0.5rem;
+    }
+
+    /* Tighter button cluster — gives task text more horizontal room */
+    .task-actions {
+        gap: 0;
+    }
+
+    /* Inline edit: stretch input to full row and hide action buttons */
+    .inline-edit-container {
+        width: 100%;
+    }
+
+    .task-item:has(.inline-edit-container) .task-actions {
+        display: none;
+    }
+
+}
+
+/* ── Empty state ─────────────────────────────────────────────────────────── */
+.empty-state {
+    text-align: center;
+    padding: 2rem;
+    color: #64748b;
+    font-style: italic;
+}
